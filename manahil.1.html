@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alizz Tayseer</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f2f4f7;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .chat-wrapper {
+      background: #ffffff;
+      width: 420px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      border: 2px solid #d3d3d3;
+    }
+
+    .chat-header {
+      background-color: #5e9ecf;
+      color: white;
+      padding: 25px 15px 15px 15px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      border-bottom: 1px solid #ccc;
+      position: relative;
+    }
+
+    .chat-header img {
+      width: 70px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      background-color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .chat-body {
+      padding: 20px;
+      background-color: #f8fbff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .message {
+      background-color: #dbefff;
+      padding: 15px;
+      border-radius: 15px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .chat-footer {
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      background-color: #ffffff;
+      border-top: 1px solid #ddd;
+    }
+
+    .chat-footer button {
+      background-color: #ffffff;
+      color: #333;
+      border: 1px solid #ccc;
+      border-radius: 25px;
+      padding: 10px 20px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .chat-footer button:hover {
+      background-color: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chat-wrapper">
+    <div class="chat-header">
+      <img src="ooo.jpeg" alt="Alizz Tayseer Logo">
+      <div>Alizz Tayseer</div>
+    </div>
+
+  <div class="chat-body" id="chat-body"></div>
+
+  <div class="chat-footer" id="chat-footer">
+    <!-- تبدأ بأزرار اختيار اللغة -->
+    <button onclick="chooseLanguage('ar')">العربية</button>
+    <button onclick="chooseLanguage('en')">English</button>
+  </div>
+</div>
+
+<script>
+  const chatBody = document.getElementById('chat-body');
+  const chatFooter = document.getElementById('chat-footer');
+
+  // بيانات النصوص لكل لغة
+  const texts = {
+    ar: {
+      welcome: 'مرحبًا بك في نظام التمويل Alizz Tayseer. الرجاء اختيار نوع التمويل:',
+      loanTypes: [
+        { value: 'personal', label: 'تمويل شخصي' },
+        { value: 'car', label: 'تمويل مركبة' },
+        { value: 'home', label: 'تمويل عقاري' },
+        { value: 'construction', label: 'تمويل بناء' },
+        { value: 'other', label: 'تمويل خاص' },
+      ],
+      askName: 'يرجى إدخال اسم العميل:',
+      askAge: 'يرجى إدخال العمر:',
+      invalidAge: 'يرجى إدخال عمر صالح بين 18 و 100 سنة.',
+      askNationality: 'يرجى إدخال الجنسية:',
+      askWorkplace: 'يرجى إدخال جهة العمل:',
+      askSalary: 'يرجى إدخال الراتب الشهري (بالريال):',
+      invalidSalary: 'يرجى إدخال راتب شهري صالح.',
+      askSalaryTransfer: 'هل يتم تحويل الراتب؟ (نعم / لا)',
+      askDeductions: 'ما هي الخصومات الشهرية؟ (بالريال)',
+      invalidDeductions: 'يرجى إدخال قيمة الخصومات صحيحة.',
+      askCommitments: 'هل لديك التزامات حالية؟ (نعم / لا)',
+      askGuarantor: 'هل لديك كفيل أو ضمان؟ (نعم / لا)',
+      invalidYesNo: 'يرجى الرد بـ نعم أو لا فقط.',
+      summaryTitle: '<strong>شكراً، هذه ملخص معلوماتك:</strong><br>',
+      contactSoon: 'سيتم التواصل معك قريباً من فريق Alizz Tayseer.',
+      restartMsg: 'شكراً لتواصلك. إذا أردت البدء مجدداً اضغط "ابدأ".',
+      restartCmd: 'ابدأ',
+      chooseLanguage: 'ما اللغة التي تفضل استخدامها؟',
+      languageButtons: ['العربية', 'English']
+    },
+    en: {
+      welcome: 'Welcome to Alizz Tayseer financing system. Please choose the financing type:',
+      loanTypes: [
+        { value: 'personal', label: 'Personal Financing' },
+        { value: 'car', label: 'Vehicle Financing' },
+        { value: 'home', label: 'Home Financing' },
+        { value: 'construction', label: 'Construction Financing' },
+        { value: 'other', label: 'Special Financing' },
+      ],
+      askName: 'Please enter customer name:',
+      askAge: 'Please enter age:',
+      invalidAge: 'Please enter a valid age between 18 and 100.',
+      askNationality: 'Please enter nationality:',
+      askWorkplace: 'Please enter workplace:',
+      askSalary: 'Please enter monthly salary (in OMR):',
+      invalidSalary: 'Please enter a valid monthly salary.',
+      askSalaryTransfer: 'Is the salary transferred? (Yes / No)',
+      askDeductions: 'What are the monthly deductions? (in OMR)',
+      invalidDeductions: 'Please enter a valid deduction amount.',
+      askCommitments: 'Do you have current commitments? (Yes / No)',
+      askGuarantor: 'Do you have a guarantor or collateral? (Yes / No)',
+      invalidYesNo: 'Please answer only Yes or No.',
+      summaryTitle: '<strong>Thank you, here is your summary:</strong><br>',
+      contactSoon: 'You will be contacted soon by the Alizz Tayseer team.',
+      restartMsg: 'Thank you for contacting us. To restart, click "Start".',
+      restartCmd: 'Start',
+      chooseLanguage: 'What language do you prefer to use?',
+      languageButtons: ['العربية', 'English']
+    }
+  };
+
+  // حالة الشات الحالية
+  let state = {
+    lang: null,
+    step: 'choose_lang',
+    data: {}
+  };
+
+  // دالة إضافة رسالة للشات
+  function addMessage(text, sender = 'bot') {
+    const msg = document.createElement('div');
+    msg.classList.add('message');
+    msg.classList.add(sender === 'bot' ? 'bot-message' : 'user-message');
+    msg.innerHTML = text;
+    chatBody.appendChild(msg);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  // عرض أزرار خيار اللغة (في البداية)
+  function showLanguageButtons() {
+    chatFooter.innerHTML = '';
+    const btnAr = document.createElement('button');
+    btnAr.textContent = texts.ar.languageButtons[0];
+    btnAr.onclick = () => chooseLanguage('ar');
+    const btnEn = document.createElement('button');
+    btnEn.textContent = texts.en.languageButtons[1];
+    btnEn.onclick = () => chooseLanguage('en');
+    chatFooter.appendChild(btnAr);
+    chatFooter.appendChild(btnEn);
+  }
+
+  // عرض أزرار نوع التمويل
+  function showLoanTypeButtons() {
+    chatFooter.innerHTML = '';
+    texts[state.lang].loanTypes.forEach(loan => {
+      const btn = document.createElement('button');
+      btn.textContent = loan.label;
+      btn.onclick = () => handleInput(loan.value);
+      chatFooter.appendChild(btn);
+    });
+  }
+
+  // عرض زر إعادة البدء
+  function showRestartButton() {
+    chatFooter.innerHTML = '';
+    const btn = document.createElement('button');
+    btn.textContent = texts[state.lang].restartCmd;
+    btn.onclick = () => restartChat();
+    chatFooter.appendChild(btn);
+  }
+
+  // اختيار اللغة
+  function chooseLanguage(lang) {
+    state.lang = lang;
+    state.step = 'choose_loan';
+    state.data = {};
+    chatBody.innerHTML = '';
+    addMessage(texts[lang].welcome);
+    showLoanTypeButtons();
+  }
+
+  // عرض حقل إدخال نصي في الأسفل
+  function showTextInput(placeholder) {
+    chatFooter.innerHTML = '';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = placeholder;
+    input.autocomplete = 'off';
+    input.dir = (state.lang === 'ar') ? 'rtl' : 'ltr';
+    input.id = 'text-input';
+
+    const sendBtn = document.createElement('button');
+    sendBtn.textContent = (state.lang === 'ar') ? 'إرسال' : 'Send';
+
+    sendBtn.onclick = () => {
+      const val = input.value.trim();
+      if (val === '') return;
+      addMessage(val, 'user');
+      input.value = '';
+      handleInput(val);
+    };
+
+    chatFooter.appendChild(input);
+    chatFooter.appendChild(sendBtn);
+
+    input.focus();
+    // السماح بالضغط على Enter
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendBtn.click();
+      }
+    });
+  }
+
+  // التعامل مع المدخلات بناءً على الخطوة
+  function handleInput(input) {
+    const lang = state.lang;
+
+    // خطوات التدفق حسب الحالة
+    switch (state.step) {
+      case 'choose_loan':
+        // تحقق من صحة الاختيار
+        if (!texts[lang].loanTypes.find(l => l.value === input)) {
+          addMessage(lang === 'ar' ? 'يرجى اختيار نوع التمويل من الأزرار.' : 'Please choose financing type from buttons.');
+          return;
+        }
+        state.data.type = input;
+        addMessage(texts[lang].askName);
+        state.step = 'ask_name';
+        showTextInput(texts[lang].askName);
+        break;
+
+      case 'ask_name':
+        state.data.name = input;
+        addMessage(texts[lang].askAge);
+        state.step = 'ask_age';
+        showTextInput(texts[lang].askAge);
+        break;
+
+      case 'ask_age':
+        if (isNaN(input) || +input < 18 || +input > 100) {
+          addMessage(texts[lang].invalidAge);
+          showTextInput(texts[lang].askAge);
+          return;
+        }
+        state.data.age = +input;
+        addMessage(texts[lang].askNationality);
+        state.step = 'ask_nationality';
+        showTextInput(texts[lang].askNationality);
+        break;
+
+      case 'ask_nationality':
+        state.data.nationality = input;
+        addMessage(texts[lang].askWorkplace);
+        state.step = 'ask_workplace';
+        showTextInput(texts[lang].askWorkplace);
+        break;
+
+      case 'ask_workplace':
+        state.data.workplace = input;
+        addMessage(texts[lang].askSalary);
+        state.step = 'ask_salary';
+        showTextInput(texts[lang].askSalary);
+        break;
+
+      case 'ask_salary':
+        if (isNaN(input) || +input <= 0) {
+          addMessage(texts[lang].invalidSalary);
+          showTextInput(texts[lang].askSalary);
+          return;
+        }
+        state.data.salary = +input;
+        addMessage(texts[lang].askSalaryTransfer);
+        state.step = 'ask_salary_transfer';
+        showTextInput(texts[lang].askSalaryTransfer);
+        break;
+
+      case 'ask_salary_transfer':
+        const ans1 = input.toLowerCase();
+        if ((lang === 'ar' && ans1 !== 'نعم' && ans1 !== 'لا') ||
+            (lang === 'en' && ans1 !== 'yes' && ans1 !== 'no')) {
+          addMessage(texts[lang].invalidYesNo);
+          showTextInput(texts[lang].askSalaryTransfer);
+          return;
+        }
+        state.data.salaryTransfer = input;
+        addMessage(texts[lang].askDeductions);
+        state.step = 'ask_deductions';
+        showTextInput(texts[lang].askDeductions);
+        break;
+
+      case 'ask_deductions':
+        if (isNaN(input) || +input < 0) {
+          addMessage(texts[lang].invalidDeductions);
+          showTextInput(texts[lang].askDeductions);
+          return;
+        }
+        state.data.deductions = +input;
+        addMessage(texts[lang].askCommitments);
+        state.step = 'ask_commitments';
+        showTextInput(texts[lang].askCommitments);
+        break;
+
+      case 'ask_commitments':
+        if ((lang === 'ar' && input !== 'نعم' && input !== 'لا') ||
+            (lang === 'en' && input.toLowerCase() !== 'yes' && input.toLowerCase() !== 'no')) {
+          addMessage(texts[lang].invalidYesNo);
+          showTextInput(texts[lang].askCommitments);
+          return;
+        }
+        state.data.commitments = input;
+        addMessage(texts[lang].askGuarantor);
+        state.step = 'ask_guarantor';
+        showTextInput(texts[lang].askGuarantor);
+        break;
+
+      case 'ask_guarantor':
+        if ((lang === 'ar' && input !== 'نعم' && input !== 'لا') ||
+            (lang === 'en' && input.toLowerCase() !== 'yes' && input.toLowerCase() !== 'no')) {
+          addMessage(texts[lang].invalidYesNo);
+          showTextInput(texts[lang].askGuarantor);
+          return;
+        }
+        state.data.guarantor = input;
+        showSummary();
+        state.step = 'finished';
+        break;
+
+      case 'finished':
+        // في النهاية، عرض زر إعادة البداية فقط
+        addMessage(texts[lang].restartMsg);
+        showRestartButton();
+        break;
+
+      default:
+        addMessage(lang === 'ar' ? 'يرجى اتباع التعليمات.' : 'Please follow the instructions.');
+    }
+  }
+
+  // عرض ملخص المعلومات
+  function showSummary() {
+    const lang = state.lang;
+    let summary = texts[lang].summaryTitle;
+    summary += `
+      <ul style="padding-inline-start:20px; margin:10px 0;">
+        <li><strong>${lang === 'ar' ? 'نوع التمويل' : 'Financing Type'}:</strong> ${texts[lang].loanTypes.find(l => l.value === state.data.type)?.label || ''}</li>
+        <li><strong>${lang === 'ar' ? 'اسم العميل' : 'Customer Name'}:</strong> ${state.data.name}</li>
+        <li><strong>${lang === 'ar' ? 'العمر' : 'Age'}:</strong> ${state.data.age}</li>
+        <li><strong>${lang === 'ar' ? 'الجنسية' : 'Nationality'}:</strong> ${state.data.nationality}</li>
+        <li><strong>${lang === 'ar' ? 'جهة العمل' : 'Workplace'}:</strong> ${state.data.workplace}</li>
+        <li><strong>${lang === 'ar' ? 'الراتب الشهري' : 'Monthly Salary'}:</strong> ${state.data.salary}</li>
+        <li><strong>${lang === 'ar' ? 'تحويل الراتب' : 'Salary Transfer'}:</strong> ${state.data.salaryTransfer}</li>
+        <li><strong>${lang === 'ar' ? 'الخصومات الشهرية' : 'Monthly Deductions'}:</strong> ${state.data.deductions}</li>
+        <li><strong>${lang === 'ar' ? 'الالتزامات الحالية' : 'Current Commitments'}:</strong> ${state.data.commitments}</li>
+        <li><strong>${lang === 'ar' ? 'الكفيل أو الضمان' : 'Guarantor / Collateral'}:</strong> ${state.data.guarantor}</li>
+      </ul>
+      <p>${texts[lang].contactSoon}</p>
+    `;
+    addMessage(summary);
+  }
+
+  // إعادة بدء الشات من جديد
+  function restartChat() {
+    chatBody.innerHTML = '';
+    state = { lang: null, step: 'choose_lang', data: {} };
+    addMessage((texts.ar.chooseLanguage));
+    showLanguageButtons();
+  }
+
+  // بدء الشات تلقائياً
+  window.onload = () => {
+    addMessage((texts.ar.chooseLanguage));
+    showLanguageButtons();
+  };
+</script>
+
+</body>
+</html>
+
